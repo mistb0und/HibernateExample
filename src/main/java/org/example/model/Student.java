@@ -22,7 +22,6 @@ public class Student {
     @ManyToMany(mappedBy = "students", fetch = FetchType.LAZY)
     private List<Course> courses = new ArrayList<>();
 
-
     public int getId() {
         return id;
     }
@@ -62,7 +61,6 @@ public class Student {
     public void setCourses(List<Course> courses) {
         this.courses = courses;
     }
-
 
     @Override
     public boolean equals(Object o) {

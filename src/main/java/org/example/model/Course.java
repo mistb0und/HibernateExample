@@ -1,6 +1,7 @@
 package org.example.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.util.List;
 
@@ -18,6 +19,9 @@ public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Version
+    private Long version;
 
     private String name;
     private Integer duration;
@@ -40,16 +44,21 @@ public class Course {
     private float pricePerHour;
 
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "Subscriptions", joinColumns = {@JoinColumn(name = "course_id")}, inverseJoinColumns = {@JoinColumn(name = "student_id")})
+    @JoinTable(
+            name = "Subscriptions",
+            joinColumns = @JoinColumn(name = "course_id"),
+            inverseJoinColumns = @JoinColumn(name = "student_id")
+    )
+    @BatchSize(size = 10)
     private List<Student> students;
 
-    public List<Student> getStudents() {
-        return students;
-    }
-
-    public void setStudents(List<Student> students) {
-        this.students = students;
-    }
+    @ElementCollection
+    @CollectionTable(
+            name = "course_tags",
+            joinColumns = @JoinColumn(name = "course_id", columnDefinition = "int unsigned")
+    )
+    @Column(name = "tag")
+    private List<String> tags;
 
     public int getId() {
         return id;
@@ -57,6 +66,14 @@ public class Course {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     public String getName() {
@@ -123,8 +140,34 @@ public class Course {
         this.pricePerHour = pricePerHour;
     }
 
+    public List<Student> getStudents() {
+        return students;
+    }
+
+    public void setStudents(List<Student> students) {
+        this.students = students;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+
     @Override
     public String toString() {
-        return "Course{" + "id=" + id + ", name='" + name + '\'' + ", duration=" + duration + ", type=" + type + ", description='" + description + '\'' + ", teacher=" + teacher + ", studentsCount=" + studentsCount + ", price=" + price + ", pricePerHour=" + pricePerHour + '}';
+        return "Course{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", duration=" + duration +
+                ", type=" + type +
+                ", description='" + description + '\'' +
+                ", teacher=" + teacher +
+                ", studentsCount=" + studentsCount +
+                ", price=" + price +
+                ", pricePerHour=" + pricePerHour +
+                '}';
     }
 }

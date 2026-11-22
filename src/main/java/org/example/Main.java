@@ -16,11 +16,58 @@ class Main {
     static void main(String[] args) {
         EntityManagerFactory emf = Persistence.createEntityManagerFactory("skillbox");
         EntityManager em = emf.createEntityManager();
-
-        tupleCheck(em);
-
+        checkBatchSize(em);
         em.close();
         emf.close();
+    }
+    private static void checkBatchSize(EntityManager em) {
+        inTransaction(em, entityManager -> {
+            List<Course> courses = entityManager.createQuery("select c from Course c", Course.class).getResultList();
+            for (Course c : courses) {
+                c.getStudents().size(); // N+1: 1 запит курсів + N запитів студентів (BatchSize=10 - 1 запит по 10 курсів)
+            }
+        });
+    }
+    private static void versionCheck(EntityManager em) {
+        inTransaction(em, entityManager -> {
+            Course course = entityManager.find(Course.class, 1);
+            System.out.println("Version before " + course.getVersion());
+            course.setPrice(999999);
+        });
+
+        em.clear();
+
+        inTransaction(em, entityManager -> {
+            Course course = entityManager.find(Course.class, 1);
+            System.out.println("Version before " + course.getVersion());
+            course.setPrice(88888);
+        });
+    }
+
+    private static void paginationCheck(EntityManager em) {
+        inTransaction(em, entityManager -> {
+            List<Course> page1 = entityManager
+                    .createQuery("select c from Course c order by c.id", Course.class)
+                    .setFirstResult(0)
+                    .setMaxResults(5)
+                    .getResultList();
+            page1.forEach(c -> System.out.println(c.getId() + " " + c.getName()));
+
+            List<Course> page2 = entityManager.createQuery("select c from Course c order by c.id", Course.class)
+                    .setFirstResult(5)
+                    .setMaxResults(5)
+                    .getResultList();
+            page2.forEach(c -> System.out.println(c.getId() + " " + c.getName()));
+
+            long total = entityManager
+                    .createQuery("select count(c) from Course c", Long.class)
+                    .getSingleResult();
+
+            int pages = (int) Math.ceil((double) total / 5);
+
+            System.out.println("Total: " + total);
+            System.out.println("Pages: " + pages);
+        });
     }
 
     private static void tupleCheck(EntityManager em) {
@@ -43,7 +90,7 @@ class Main {
 
             for (Tuple t : resultList) {
                 Course course = t.get("course", Course.class);
-                Teacher teacher = t.get("teacher",Teacher.class);
+                Teacher teacher = t.get("teacher", Teacher.class);
                 Student student = t.get("student", Student.class);
                 System.out.println(
                         course.getName() + " | " + (teacher != null ? teacher.getName() : "no teacher") + " | " +
@@ -315,6 +362,5 @@ class Main {
 
     private static Course getCourse(EntityManager em, int id) {
         return em.find(Course.class, id);
-
     }
 }

@@ -16,15 +16,29 @@ public class Teacher {
     private int salary;
     private int age;
 
+    @Embedded
+    private Address address;
+
+    @Embedded
+    @AttributeOverrides({
+            @AttributeOverride(name = "city", column = @Column(name = "info_city")),
+            @AttributeOverride(name = "experience", column = @Column(name = "info_experience"))
+    })
+    private TeacherInfo info;
+
+    @OneToOne
+    @JoinColumn(name = "passport_id")
+    private Passport passport;
+
     @OneToMany(mappedBy = "teacher", fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Course> courses = new ArrayList<>();
 
-    public void setId(int id) {
-        this.id = id;
-    }
-
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public String getName() {
@@ -57,6 +71,30 @@ public class Teacher {
 
     public void setCourses(List<Course> courses) {
         this.courses = courses;
+    }
+
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
+    }
+
+    public TeacherInfo getInfo() {
+        return info;
+    }
+
+    public void setInfo(TeacherInfo info) {
+        this.info = info;
+    }
+
+    public Passport getPassport() {
+        return passport;
+    }
+
+    public void setPassport(Passport passport) {
+        this.passport = passport;
     }
 
     @Override
