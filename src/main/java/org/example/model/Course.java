@@ -2,7 +2,11 @@ package org.example.model;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -14,14 +18,26 @@ import java.util.List;
                 @NamedAttributeNode("teacher")
         }
 )
+@Inheritance(strategy = InheritanceType.JOINED)
+@SQLDelete(sql = "UPDATE Courses SET deleted = true WHERE id = ? AND version = ?")
+@SQLRestriction("deleted = false")
 public class Course {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(columnDefinition = "int unsigned")
     private int id;
 
     @Version
     private Long version;
+
+    private boolean deleted = false;
+
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
     private String name;
     private Integer duration;
@@ -38,10 +54,11 @@ public class Course {
     @Column(name = "students_count")
     private int studentsCount;
 
-    private int price;
+    @Convert(converter = PriceConverter.class)
+    private BigDecimal price;
 
     @Column(name = "price_per_hour")
-    private float pricePerHour;
+    private BigDecimal pricePerHour;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -59,6 +76,41 @@ public class Course {
     )
     @Column(name = "tag")
     private List<String> tags;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
+    }
+
+    @PreUpdate
+    protected  void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
 
     public int getId() {
         return id;
@@ -124,19 +176,19 @@ public class Course {
         this.studentsCount = studentsCount;
     }
 
-    public int getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
-    public float getPricePerHour() {
+    public BigDecimal getPricePerHour() {
         return pricePerHour;
     }
 
-    public void setPricePerHour(float pricePerHour) {
+    public void setPricePerHour(BigDecimal pricePerHour) {
         this.pricePerHour = pricePerHour;
     }
 

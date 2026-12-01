@@ -10,6 +10,9 @@
         <class>org.example.model.Teacher</class>
         <class>org.example.model.Student</class>
         <class>org.example.model.Passport</class>
+        <class>org.example.model.OnlineCourse</class>
+        <class>org.example.model.OfflineCourse</class>
+
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url"
